@@ -48,6 +48,8 @@ test("the app shell mounts every section and renders prescription actions", asyn
         assert.match(html, /<main id="app" class="inventory-operations-page">/);
       } else if (section === "Sales") {
         assert.match(html, /<main id="app" class="sales-page">/);
+      } else if (section === "Roles & Access") {
+        assert.match(html, /<main id="app" class="roles-page">/);
       } else {
         assert.match(html, /<main id="app">/);
       }

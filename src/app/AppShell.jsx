@@ -24,11 +24,14 @@ const sections = {
 
 export function AppShell({ view }) {
   const ActiveSection = sections[view?.activeSection] ?? SalesSection;
-  const mainClassName = view?.activeSection === "Sales"
-    ? "sales-page"
-    : view?.activeSection === "Inventory" && view?.inventoryView === "operations"
-      ? "inventory-operations-page"
-      : undefined;
+  const mainClassName =
+    view?.activeSection === "Sales"
+      ? "sales-page"
+      : view?.activeSection === "Inventory" && view?.inventoryView === "operations"
+        ? "inventory-operations-page"
+        : view?.activeSection === "Roles & Access"
+          ? "roles-page"
+          : undefined;
   const sectionProps = view?.activeSection === "Prescriptions"
     ? view.prescriptionData
     : { markup: view?.page ?? "" };
