@@ -96,6 +96,11 @@ test("role permission switches render in aligned access columns", () => {
   assert.match(markup, /class='setr access-row access-header'/);
   assert.match(markup, /class='setr access-row access-permission'/);
   assert.match(markup, /class='setr access-row'/);
+  assert.match(markup, /class='tabs role-tabs'[^]*data-a='held-settings-open'/);
+  assert.match(markup, /class='split3 role-editor-layout'/);
+  assert.match(markup, /class='box br role-permission-panel'/);
+  assert.doesNotMatch(markup, /held-limit-setting|Maximum held sales allowed per cashier/);
+  assert.match(views.heldSettingsH(), /role="dialog"/);
 });
 
 test("all product and account dialogs render without breaking later section navigation", () => {

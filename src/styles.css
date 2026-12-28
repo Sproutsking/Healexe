@@ -1394,10 +1394,25 @@ nav button[aria-current="page"] {
   background: var(--s);
 }
 .role-tabs {
+  align-items: center;
   flex-wrap: wrap;
+  margin-bottom: 0;
 }
-.role-held-settings {
+.held-settings-trigger {
   margin-left: auto;
+}
+.role-workspace {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+.role-staff-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .management-page {
   display: flex;
@@ -2386,8 +2401,37 @@ nav button:focus-visible::after {
   gap: 10px;
   align-items: start;
 }
+.role-editor-layout {
+  flex: 1 1 auto;
+  min-height: 0;
+  align-items: stretch;
+  gap: 7px;
+  overflow: hidden;
+}
+.role-list-panel,
+.role-permission-panel {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
 .split3 > .box {
   margin: 0;
+}
+@media (max-width: 760px) {
+  .role-workspace {
+    flex: 0 0 auto;
+    min-height: 100%;
+  }
+  .role-editor-layout {
+    flex: 0 0 auto;
+    overflow: visible;
+  }
+  .role-list-panel,
+  .role-permission-panel,
+  .role-staff-content {
+    overflow-y: visible;
+  }
 }
 @media (max-width: 1000px) {
   .rc2 .pay {
