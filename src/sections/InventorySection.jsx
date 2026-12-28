@@ -1,5 +1,5 @@
 import { MarkupSection } from "../components/MarkupSection.jsx";
 
-export function InventorySection({ markup }) {
-  return <MarkupSection markup={markup} />;
+export function InventorySection({ children }) {
+  return <MarkupSection>{children}</MarkupSection>;
 }

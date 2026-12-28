@@ -112,7 +112,7 @@ export function createAppState() {
       .join("")
       .toUpperCase();
   const PHD = {
-    Sales: "Build, hold, resume and complete customer baskets at the till.",
+    Sales: "Build, hold, resume and complete customer baskets at checkout.",
     Prescriptions: "Check, prepare and hand over prescriptions",
     Inventory: "What you hold, what is running out and what is about to expire",
     Purchasing: "Order from suppliers and receive deliveries",

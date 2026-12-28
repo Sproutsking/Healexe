@@ -30,8 +30,8 @@ test("the app shell mounts every section and renders prescription actions", asyn
       const view = {
         activeSection: section,
         inventoryView: section === "Inventory" ? "operations" : undefined,
-        header: "<nav>Navigation</nav>",
-        page: `<div data-route="${section}">section content</div>`,
+        header: React.createElement("nav", null, "Navigation"),
+        page: React.createElement("div", { "data-route": section }, "section content"),
         overlay: "",
       };
       if (section === "Prescriptions") {
@@ -59,7 +59,8 @@ test("the app shell mounts every section and renders prescription actions", asyn
         assert.match(html, /data-rxa="0"/);
         assert.match(html, /data-rxs="0"/);
       } else {
-        assert.ok(html.includes(`data-route="${section}"`), `${section} section was not mounted`);
+        const escapedSection = section.replaceAll("&", "&amp;");
+        assert.ok(html.includes(`data-route="${escapedSection}"`), `${section} section was not mounted`);
       }
     }
   } finally {

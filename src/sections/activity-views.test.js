@@ -1,6 +1,23 @@
 import assert from "node:assert/strict";
-import test from "node:test";
-import { createActivityViews } from "./activity-views.js";
+import test, { after, before } from "node:test";
+import { createServer } from "vite";
+import { renderToStaticMarkup } from "react-dom/server";
+
+let createActivityViews;
+let vite;
+
+before(async () => {
+  vite = await createServer({
+    configFile: "./vite.config.js",
+    server: { middlewareMode: true },
+    appType: "custom",
+  });
+  ({ createActivityViews } = await vite.ssrLoadModule("/src/sections/activity-views.jsx"));
+});
+
+after(async () => {
+  await vite.close();
+});
 
 test("CEO live activity metrics open in-section detail views with back navigation", () => {
   const S = {
@@ -37,7 +54,7 @@ test("CEO live activity metrics open in-section detail views with back navigatio
     fm: (value) => `₦${value}`,
   });
 
-  const page = views.liveActivity();
+  const page = renderToStaticMarkup(views.liveActivity());
   assert.match(page, /data-live-view="events"/);
   assert.match(page, /data-live-view="held"/);
   assert.match(page, /data-live-view="accounts"/);
@@ -45,7 +62,7 @@ test("CEO live activity metrics open in-section detail views with back navigatio
   assert.match(page, /Recent events/);
 
   S.liveActivityView = "held";
-  const heldSales = views.liveActivity();
+  const heldSales = renderToStaticMarkup(views.liveActivity());
   assert.match(heldSales, /data-live-view="overview">← Live activity/);
   assert.match(heldSales, /Patient One/);
   assert.match(heldSales, /Medicine/);
@@ -53,10 +70,10 @@ test("CEO live activity metrics open in-section detail views with back navigatio
   assert.doesNotMatch(heldSales, /class="veil/);
 
   S.liveActivityView = "accounts";
-  const accounts = views.liveActivity();
+  const accounts = renderToStaticMarkup(views.liveActivity());
   assert.match(accounts, /Cashier One/);
   assert.match(accounts, /Sales today/);
 
   S.liveActivityView = "events";
-  assert.match(views.liveActivity(), /Completed S-1/);
+  assert.match(renderToStaticMarkup(views.liveActivity()), /Completed S-1/);
 });

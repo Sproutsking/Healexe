@@ -22,7 +22,7 @@ const sections = {
   Settings: SettingsSection,
 };
 
-export function AppShell({ view }) {
+export function AppShell({ view, rootRef }) {
   const ActiveSection = sections[view?.activeSection] ?? SalesSection;
   const mainClassName =
     view?.activeSection === "Sales"
@@ -34,14 +34,22 @@ export function AppShell({ view }) {
           : undefined;
   const sectionProps = view?.activeSection === "Prescriptions"
     ? view.prescriptionData
-    : { markup: view?.page ?? "" };
+    : { children: view?.page ?? null };
   return (
-    <div className="nx-root">
-      <header id="hd" dangerouslySetInnerHTML={{ __html: view?.header ?? "" }} />
+    <div
+      className="nx-root"
+      ref={rootRef}
+      onClick={view?.events?.onClick}
+      onChange={view?.events?.onChange}
+      onInput={view?.events?.onInput}
+      onFocus={view?.events?.onFocus}
+      onKeyDown={view?.events?.onKeyDown}
+    >
+      <header id="hd">{view?.header ?? null}</header>
       <main id="app" className={mainClassName}>
         <ActiveSection {...sectionProps} />
       </main>
-      <div id="ov" dangerouslySetInnerHTML={{ __html: view?.overlay ?? "" }} />
+      <div id="ov">{view?.overlay ?? null}</div>
     </div>
   );
 }

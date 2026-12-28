@@ -1,3 +1,3 @@
-export function MarkupSection({ markup }) {
-  return <section className="app-section" dangerouslySetInnerHTML={{ __html: markup }} />;
+export function MarkupSection({ children }) {
+  return <section className="app-section">{children}</section>;
 }

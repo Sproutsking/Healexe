@@ -40,7 +40,7 @@ export function PrescriptionsSection({ prescriptions, patients, products, stages
                             Mark {stages[prescription.st + 1]}
                           </button>
                           {prescription.st >= 1 && (
-                            <button data-rxs={index}>Take to till</button>
+                            <button data-rxs={index}>Start sale</button>
                           )}
                         </div>
                       )}

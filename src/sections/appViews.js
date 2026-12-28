@@ -1,14 +1,14 @@
-import { createSalesViews } from "./sales-views.js";
-import { createInventoryViews } from "./inventory-views.js";
-import { createPurchasingViews } from "./purchasing-views.js";
-import { createPrescriptionViews } from "./prescription-views.js";
-import { createPatientViews } from "./patient-views.js";
-import { createDayCloseViews } from "./day-close-views.js";
-import { createRoleViews } from "./role-views.js";
-import { createDialogViews } from "./dialog-views.js";
-import { createHeaderView } from "./header-view.js";
-import { createActivityViews } from "./activity-views.js";
-import { createSettingsViews } from "./settings-views.js";
+import { createSalesViews } from "./sales-views.jsx";
+import { createInventoryViews } from "./inventory-views.jsx";
+import { createPurchasingViews } from "./purchasing-views.jsx";
+import { createPrescriptionViews } from "./prescription-views.jsx";
+import { createPatientViews } from "./patient-views.jsx";
+import { createDayCloseViews } from "./day-close-views.jsx";
+import { createRoleViews } from "./role-views.jsx";
+import { createDialogViews } from "./dialog-views.jsx";
+import { createHeaderView } from "./header-view.jsx";
+import { createActivityViews } from "./activity-views.jsx";
+import { createSettingsViews } from "./settings-views.jsx";
 
 export function createAppViews(context) {
   const SalesViews = createSalesViews(context);

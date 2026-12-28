@@ -1,5 +1,5 @@
 import { MarkupSection } from "../components/MarkupSection.jsx";
 
-export function LiveActivitySection({ markup }) {
-  return <MarkupSection markup={markup} />;
+export function LiveActivitySection({ children }) {
+  return <MarkupSection>{children}</MarkupSection>;
 }

@@ -1,5 +1,5 @@
-import HealexerApp from "./HealexerApp.jsx";
+import HealexeApp from "./HealexeApp.jsx";
 
 export function App() {
-  return <HealexerApp />;
+  return <HealexeApp />;
 }

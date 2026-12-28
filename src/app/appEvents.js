@@ -1,7 +1,14 @@
-export function bindAppEvents(context) {
-  const eventController = new AbortController();
-  const { signal } = eventController;
-  const { S, P, PM, CL, UP, INTX, KIND, T, PT, RX, RXF, SALES, PO, NAV, TOP, PROMO, PF, STF, MOV, TLG, msum, ini2, PHD, SECS, PG, ALLP, RL, mkr, role, can, sees, cu, tv, pm, ep, lsub, sub, tot, alerts, blocked, canPay, add, views, draw, fit, chgd, sgd, recordActivity, recordStockMovement } = context;
+export function createAppEventHandlers(context) {
+  const handlers = new Map();
+  const register = (type, handler) => {
+    const callbacks = handlers.get(type) || [];
+    callbacks.push(handler);
+    handlers.set(type, callbacks);
+  };
+  const { S, P, PM, CL, UP, INTX, KIND, T, PT, RX, RXF, SALES, PO, NAV, TOP, PROMO, PF, STF, MOV, TLG, msum, ini2, PHD, SECS, PG, ALLP, RL, mkr, role, can, sees, cu, tv, pm, ep, lsub, sub, tot, alerts, blocked, canPay, add, views, draw, sgd, rootRef, recordActivity, recordStockMovement } = context;
+  const getById = (id) => rootRef?.current?.querySelector(`#${id}`);
+  const getAction = (action) =>
+    rootRef?.current?.querySelector(`[data-a="${action}"]`);
   const copySale = (sale) =>
     sale
       ? {
@@ -31,9 +38,7 @@ export function bindAppEvents(context) {
     S.suspendedSale = copySale(session?.suspendedSale);
     S.msg = "";
   };
-  window.addEventListener("resize", fit, { signal });
-
-  document.addEventListener("input", (e) => {
+  register("input", (e) => {
     const id = e.target.id;
     if (id === "q") {
       S.sgo = true;
@@ -64,43 +69,28 @@ export function bindAppEvents(context) {
     }
     if (id === "q3") {
       S.q = e.target.value;
-      const grid = document.getElementById("grid");
-      if (grid) {
-        grid.innerHTML = views.gridH(
-          P.filter(
-            (product) =>
-              (S.cat === "All" || product.cat === S.cat) &&
-              (product.n + product.g + product.id).toLowerCase().includes(S.q.toLowerCase())
-          )
-        );
-      }
+      draw();
     }
     if (id === "pl") {
       S.pq = e.target.value;
-      document.getElementById("plr").innerHTML = views.plr();
+      draw();
     }
     if (id === "ps") {
       S.psq = e.target.value;
-      const query = S.psq.toLowerCase();
-      document.getElementById("pls").innerHTML = views.plH(
-        PT.map((patient, index) => [patient, index]).filter(([patient]) =>
-          (patient.n + patient.id + patient.email + patient.ph).toLowerCase().includes(query)
-        )
-      );
+      draw();
     }
     if (id === "tn") {
       S.tend = +e.target.value;
-      chgd();
-      document.getElementById("cb").disabled = !canPay();
+      draw();
     }
-  }, { signal });
-  document.addEventListener("focusin", (e) => {
+  });
+  register("focusin", (e) => {
     if (e.target.id === "q" && S.q.trim() && !S.sgo) {
       S.sgo = true;
       sgd();
     }
-  }, { signal });
-  document.addEventListener("click", (e) => {
+  });
+  register("click", (e) => {
     if (e.target.classList.contains("veil")) {
       S.um = false;
       S.cdo = false;
@@ -118,8 +108,7 @@ export function bindAppEvents(context) {
         S.fq = 1;
       }
       draw();
-      e.stopImmediatePropagation();
-      return;
+      return true;
     }
     let changed = false;
     if (S.um && !e.target.closest(".who")) {
@@ -140,39 +129,39 @@ export function bindAppEvents(context) {
       );
       if (!hasAction) queueMicrotask(draw);
     }
-  }, { signal });
-  document.addEventListener("change", (e) => {
+  });
+  register("change", (e) => {
     if (e.target.id === "cc") {
       TLG(cu()).cash = e.target.value;
     }
     if (e.target.id === "transfer-total") {
       TLG(cu()).transfer = e.target.value;
     }
-  }, { signal });
-  document.addEventListener("keydown", (e) => {
+  });
+  register("keydown", (e) => {
     if (e.key !== "Enter") return;
     const id = e.target.id;
     if (id === "pos-reference" || id === "hmo-reference") {
       e.preventDefault();
-      document.getElementById(id === "pos-reference" ? "pos-amount" : "hmo-amount")?.focus();
+      getById(id === "pos-reference" ? "pos-amount" : "hmo-amount")?.focus();
     } else if (id === "pos-amount" || id === "hmo-amount") {
       e.preventDefault();
       if (!e.target.value.trim()) {
-        document.getElementById(id === "pos-amount" ? "transfer-total" : "cc")?.focus();
+        getById(id === "pos-amount" ? "transfer-total" : "cc")?.focus();
       } else {
-        document.querySelector(`[data-a="${id === "pos-amount" ? "pos-add" : "hmo-add"}"]`)?.click();
+        getAction(id === "pos-amount" ? "pos-add" : "hmo-add")?.click();
       }
     } else if (id === "transfer-total") {
       e.preventDefault();
       e.target.dispatchEvent(new Event("change", { bubbles: true }));
-      document.getElementById("hmo-reference")?.focus();
+      getById("hmo-reference")?.focus();
     } else if (id === "cc" && S.dt === "account") {
       e.preventDefault();
       e.target.dispatchEvent(new Event("change", { bubbles: true }));
-      document.querySelector("[data-a='till-close']")?.focus();
+      getAction("till-close")?.focus();
     }
-  }, { signal });
-  document.addEventListener("keydown", (e) => {
+  });
+  register("keydown", (e) => {
     if (e.key === "Escape") {
       S.um = false;
       S.cdo = false;
@@ -214,9 +203,9 @@ export function bindAppEvents(context) {
         draw();
       }
     }
-  }, { signal });
+  });
 
-  document.addEventListener("change", (e) => {
+  register("change", (e) => {
     const i = e.target.dataset && e.target.dataset.ld;
     if (i) {
       const l = S.cart.find((x) => x.id == i);
@@ -224,22 +213,14 @@ export function bindAppEvents(context) {
       delete l.priceSnapshot;
       draw();
     }
-  }, { signal });
-  document.addEventListener("input", (e) => {
+  });
+  register("input", (e) => {
     if (e.target.id == "q") {
       S.q = e.target.value;
-      const g = document.getElementById("grid");
-      if (g)
-        g.innerHTML = views.gridH(
-          P.filter(
-            (x) =>
-              (S.cat == "All" || x.cat == S.cat) &&
-              (x.n + x.g + x.id).toLowerCase().includes(S.q.toLowerCase()),
-          ),
-        );
+      draw();
     }
-  }, { signal });
-  document.addEventListener("keydown", (e) => {
+  });
+  register("keydown", (e) => {
     if (e.key == "F2") {
       e.preventDefault();
       S.page = "Sales";
@@ -255,8 +236,8 @@ export function bindAppEvents(context) {
         draw();
       }
     }
-  }, { signal });
-  document.addEventListener("click", (e) => {
+  });
+  register("click", (e) => {
     const b = e.target.closest(
       "[data-pg],[data-a],[data-cat],[data-add],[data-q],[data-sp],[data-pay],[data-disc],[data-tend],[data-rcv],[data-po],[data-rpo],[data-rxa],[data-rxs],[data-pid],[data-pt],[data-ho],[data-hadv],[data-cons],[data-ps],[data-pp],[data-pstop],[data-login],[data-pl],[data-dt],[data-rm],[data-sga],[data-rsel],[data-rs],[data-rpm],[data-rt],[data-sr],[data-cvw],[data-hold-id],[data-inv-view],[data-invopen],[data-invtab],[data-setting-tab],[data-pos-remove],[data-hmo-remove]",
     );
@@ -418,7 +399,7 @@ export function bindAppEvents(context) {
       }
     }
     if (d.a == "held-limit-save") {
-      const nextLimit = Number(document.getElementById("held-limit")?.value);
+      const nextLimit = Number(getById("held-limit")?.value);
       if (role().n !== "CEO") {
         S.roleMsg = "Only the CEO can change the held-sale limit.";
       } else if (!Number.isSafeInteger(nextLimit) || nextLimit < 1) {
@@ -613,11 +594,11 @@ export function bindAppEvents(context) {
       if (v > 0) {
         if (sc == "sale") S.disc = v;
         else if (sc == "item") {
-          const dl = document.getElementById("dl"),
+          const dl = getById("dl"),
             l = dl && S.cart.find((x) => x.id == dl.value);
           if (l) l.d = v;
         } else {
-          const t = document.getElementById("ptg"),
+          const t = getById("ptg"),
             tg = t ? t.value : "",
             e2 = new Date();
           if (PF.per == "today") e2.setHours(23, 59, 59, 999);
@@ -637,8 +618,8 @@ export function bindAppEvents(context) {
     }
     if (d.a == "pos-add") {
       const till = TLG(cu());
-      const value = Number(document.getElementById("pos-amount")?.value);
-      const reference = document.getElementById("pos-reference")?.value.trim() || "";
+      const value = Number(getById("pos-amount")?.value);
+      const reference = getById("pos-reference")?.value.trim() || "";
       if (till.done) S.tillMsg = "This account has already been attended.";
       else if (value > 0 && Number.isFinite(value)) {
         till.pos.push({ amount: value, reference });
@@ -654,8 +635,8 @@ export function bindAppEvents(context) {
     }
     if (d.a == "hmo-add") {
       const till = TLG(cu());
-      const value = Number(document.getElementById("hmo-amount")?.value);
-      const reference = document.getElementById("hmo-reference")?.value.trim() || "";
+      const value = Number(getById("hmo-amount")?.value);
+      const reference = getById("hmo-reference")?.value.trim() || "";
       if (till.done) S.tillMsg = "This account has already been attended.";
       else if (value > 0 && Number.isFinite(value)) {
         till.hmo.push({ amount: value, reference });
@@ -782,7 +763,7 @@ export function bindAppEvents(context) {
       STF[+i].r = n;
     }
     if (d.a == "sadd2" && can("Manage staff")) {
-      const n = document.getElementById("ns_n")?.value.trim() || "";
+      const n = getById("ns_n")?.value.trim() || "";
       if (n) {
         const isFirstStaff = STF.length === 0;
         STF.push({ n, r: isFirstStaff ? "CEO" : "Cashier", i: ini2(n) });
@@ -819,7 +800,7 @@ export function bindAppEvents(context) {
     if (d.a == "padd") {
       const v = Math.min(90, +ppct.value);
       if (v > 0) {
-        const t = document.getElementById("ptg"),
+        const t = getById("ptg"),
           tg = t ? t.value : "",
           e2 = new Date();
         if (PF.per == "today") e2.setHours(23, 59, 59, 999);
@@ -840,7 +821,7 @@ export function bindAppEvents(context) {
       }
     }
     if (d.a == "cnt") {
-      const v = document.getElementById("cc").value;
+      const v = getById("cc")?.value || "";
       S.cnt = v === "" ? null : +v;
     }
     if (d.a == "addp") {
@@ -959,7 +940,18 @@ export function bindAppEvents(context) {
       S.page = "Sales";
     }
     draw();
-  }, { signal });
+  });
 
-  return () => eventController.abort();
+  const dispatch = (type) => (event) => {
+    for (const handler of handlers.get(type) || []) {
+      if (handler(event) === true) break;
+    }
+  };
+  return {
+    onClick: dispatch("click"),
+    onChange: dispatch("change"),
+    onInput: dispatch("input"),
+    onFocus: dispatch("focusin"),
+    onKeyDown: dispatch("keydown"),
+  };
 }
