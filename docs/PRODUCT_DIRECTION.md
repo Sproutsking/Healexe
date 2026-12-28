@@ -244,3 +244,70 @@ These points must be settled before the affected implementation:
 - There is no hub API, PostgreSQL schema, Supabase integration, Windows service, or installer yet.
 - Fastify and `pg` dependencies have been added as the proposed hub foundation; they are not yet wired into the app.
 - The next engineering task is **Phase 0 review and decision capture**, followed by the Phase 1 hub foundation. Do not rewrite the existing screens or create a store database schema before the relevant decisions in section 9 are resolved.
+
+## 11. Frontend handoff and readiness gates
+
+The current frontend is a working, in-memory workflow prototype and a valid
+baseline for backend integration. It is not a production client for real store
+data. The owner has deferred a full conversion of the generated-markup screens
+to native React components; that conversion is not a prerequisite for starting
+the hub foundation. Preserve the existing screens and behavior unless the owner
+asks to resume that conversion.
+
+### Current implementation facts
+
+- The app starts with empty operational collections. Changes are lost on reload.
+- There is no API client, persistent browser cache, authentication, server-side
+  authorization, service worker, offline queue, or sync indicator.
+- Work-area rendering still uses generated HTML strings through
+  `dangerouslySetInnerHTML`; current formatting helpers escape dynamic values,
+  but every value from a future API must be reviewed at the rendering boundary.
+  Never treat client-side role visibility or HTML escaping as authorization.
+- The app requests its display fonts from Google Fonts. The UI has system
+  fallbacks, but the external font request is not required for operation and
+  should not be made a prerequisite for store-LAN use. Decide whether to bundle
+  licensed font assets or use local system fonts before production.
+- The repository has unit/workflow tests and a Vite production build. These do
+  not replace browser-level accessibility, multi-device, or end-to-end testing.
+
+### Frontend-to-hub integration gates
+
+Before connecting real records, implement and test the following as part of the
+React service-integration phase:
+
+1. Keep rendering and business actions behind a small frontend service boundary;
+   the browser must call the hub API and must never connect to PostgreSQL or
+   Supabase directly.
+2. Define versioned request/response contracts with explicit validation and
+   stable error shapes. Handle timeouts, cancellation, stale responses, empty
+   results, and retryable versus non-retryable failures visibly.
+3. Add explicit hub connection and synchronization states: connected,
+   internet unavailable/local work available, pending sync, sync error, and
+   hub unavailable. Do not label a locally accepted transaction as cloud-synced.
+4. Preserve transaction UX on reload only after the backend owns persistence.
+   Do not add a browser queue that can independently write sales or stock and
+   conflict with the hub.
+5. Before rendering API-controlled text in generated markup, audit every
+   interpolation for context-appropriate escaping; test malicious-looking
+   strings as inert text. Prefer structured responses and avoid logging patient
+   data.
+6. Add browser tests for the first end-to-end sale workflow, keyboard operation,
+   focus/dialog behavior, responsive layouts, and disconnected/reconnected
+   states. Keep unit tests for pricing and workflow rules.
+7. Measure production build size and screen/action latency on agreed pilot
+   hardware and a representative catalog. Establish performance budgets from
+   those measurements rather than claiming speed based only on bundle size.
+
+### Next Copilot sequence
+
+1. Read this document and the repository `README.md`; run `npm test` and
+   `npm run build` before changing code.
+2. Resolve the owner decisions in section 9 that block the intended work. Do
+   not choose offline dispensing rules, offline credential expiry, data region,
+   supported Windows baseline, or local TLS/pairing behavior by assumption.
+3. Implement Phase 1 hub readiness and database connectivity without replacing
+   the current frontend workflows. Keep PostgreSQL accessible only to the hub.
+4. Implement one transactional vertical slice, then connect it through the
+   frontend service boundary with visible loading, failure, and sync status.
+5. Run the tests/build and the relevant integration/browser checks; update this
+   handoff with what is implemented, decisions made, and remaining blockers.

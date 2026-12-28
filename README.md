@@ -17,6 +17,11 @@ installation model, open decisions, and phased delivery plan are documented in
 [docs/PRODUCT_DIRECTION.md](./docs/PRODUCT_DIRECTION.md). The hub and installer
 described there are planned work; they are not implemented yet.
 
+The same document includes the frontend's current limits, backend-integration
+acceptance gates, and a step-by-step handoff for the next Copilot. The current
+HTML-rendering approach is intentionally unchanged; a full native React
+conversion is deferred and is not required before starting the hub foundation.
+
 ## Run locally
 
 ```sh
